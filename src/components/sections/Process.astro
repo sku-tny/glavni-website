@@ -1,0 +1,37 @@
+---
+// Process, a genuine 4-step sequence, so numbers carry information (allowed).
+// Rendered as a connected timeline, not four identical cards.
+import { home } from "@/data/home"
+import type { Lang } from "@/lib/i18n"
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const { process } = home[lang]
+---
+
+<section class="border-t border-border bg-secondary/40 py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <h2 data-reveal class="max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
+      {process.heading}
+    </h2>
+
+    <ol class="relative mt-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+      <span
+        class="absolute left-5 top-5 hidden h-px w-[calc(100%-2.5rem)] bg-gradient-to-r from-brand-from via-brand-via to-brand-to lg:block"
+        aria-hidden="true"></span>
+      {
+        process.steps.map((step, i) => (
+          <li data-reveal class="relative flex flex-col gap-3">
+            <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-brand-gradient text-sm font-semibold text-white">
+              {i + 1}
+            </span>
+            <h3 class="mt-1 text-xl font-medium tracking-tight">{step.title}</h3>
+            <p class="text-pretty text-muted-foreground">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

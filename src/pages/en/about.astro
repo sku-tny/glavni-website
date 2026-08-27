@@ -1,0 +1,105 @@
+---
+// About. Brand-level only, no personal data. SR at /about/, EN at /en/about/.
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import Header from "@/components/sections/Header.astro"
+import Footer from "@/components/sections/Footer.astro"
+import PageHero from "@/components/sections/PageHero.astro"
+import ContactCTA from "@/components/sections/ContactCTA.astro"
+import { siteConfig } from "@/data/site.config"
+import { useTranslations, type Lang } from "@/lib/i18n"
+import { organization, webSite, webPage, breadcrumb } from "@/lib/schema"
+
+const lang = (Astro.currentLocale ?? "sr") as Lang
+const base = lang === "sr" ? "" : "/en"
+const t = useTranslations(lang)
+const pageUrl = new URL(`${base}/about/`, siteConfig.url).href
+
+const content = {
+  sr: {
+    title: "O nama - Outline.rs",
+    description: "Outline.rs je beogradski web i SEO/AEO studio koji pravi brze, AI-citabilne sajtove za klijente u Srbiji i širom sveta.",
+    heading: "Beogradski studio sa jednom opsesijom: da vas pronađu.",
+    sub: "Mi smo Outline.rs, mali web i SEO/AEO tim koji pravi sajtove koji se rangiraju na Google-u, citiraju ih AI pretraživači i pretvaraju posetioce u klijente.",
+    whyH: "Zašto postojimo",
+    why: "Pretraga se menja brže nego u bilo kom trenutku od kada je Google nastao. Ljudi sve više pitaju ChatGPT, Perplexity i Google AI preglede, a ti pretraživači odgovaraju citirajući nekoliko izvora. Lep sajt koji oni ne mogu da pročitaju je nevidljiv. Postojimo da bismo osigurali da biznisi sa kojima radimo budu oni koje citiraju: vaš lični oslonac u doba veštačke inteligencije.",
+    howH: "Kako radimo",
+    whoH: "Sa kim radimo",
+    who: "Bazirani smo u Beogradu i radimo sa lokalnim biznisima širom Srbije, kao i sa klijentima širom sveta. Svaki sajt koji pravimo je podrazumevano dvojezičan, srpski i engleski, oba ravnopravna, da biste mogli da dođete do klijenata kod kuće i u inostranstvu sa jednog brzog sajta spremnog za pretragu.",
+    principles: [
+      { h: "Statički prvo, pa ste brzi i citabilni", p: "Svaka stranica je stvarni, unapred renderovan HTML, ne JavaScript aplikacija. Zato se naši sajtovi učitavaju trenutno, postižu 100 na Lighthouse-u i mogu da ih čitaju (i citiraju) i Google i AI pretraživači." },
+      { h: "Odgovor prvo, pa vas pronalaze", p: "Pišemo onako kako pretraga sada radi: jasni, samostalni odgovori na tačna pitanja vaših klijenata. To je ono što se rangira na Google-u i ono što AI asistenti uvlače u svoje odgovore." },
+      { h: "Mereno, pa znate da radi", p: "Bez praznih metrika. Izveštavamo jasnim jezikom o tome šta donosi posete, upite i recenzije, i menjamo ono što ne radi." },
+    ],
+  },
+  en: {
+    title: "About - Outline.rs",
+    description: "Outline.rs is a Belgrade web and SEO/AEO studio building fast, AI-citable websites for clients in Serbia and worldwide.",
+    heading: "A Belgrade studio with one obsession: getting you found.",
+    sub: "We're Outline.rs, a small web and SEO/AEO team building sites that rank on Google, get cited by AI, and turn visitors into customers.",
+    whyH: "Why we exist",
+    why: "Search is changing faster than at any point since Google launched. People increasingly ask ChatGPT, Perplexity and Google's AI Overviews, and those engines answer by quoting a handful of sources. A beautiful website those engines can't read is invisible. We exist to make sure the businesses we work with are the ones being quoted: your personal anchor in the age of AI.",
+    howH: "How we work",
+    whoH: "Who we work with",
+    who: "We're based in Belgrade and work with local businesses across Serbia, as well as clients worldwide. Every site we build is bilingual by default, English and Serbian, both first-class, so you can reach customers at home and abroad from a single, fast, search-ready website.",
+    principles: [
+      { h: "Static-first, so you're fast and citable", p: "Every page ships as real, pre-rendered HTML, not a JavaScript app. That's why our sites load instantly, score 100 on Lighthouse, and can be read (and quoted) by Google and AI engines alike." },
+      { h: "Answer-first, so you get found", p: "We write the way search now works: clear, self-contained answers to the exact questions your customers ask. It's what ranks on Google and what AI assistants pull into their answers." },
+      { h: "Measured, so you know it works", p: "No vanity metrics. We report in plain language on what's driving visits, leads, and reviews, and we change what isn't working." },
+    ],
+  },
+}[lang]
+
+const crumbs = [{ name: t("nav.home"), href: `${base}/` }, { name: t("nav.about") }]
+const graph = [
+  organization(),
+  webSite(lang),
+  webPage({ url: pageUrl, title: content.title, description: content.description, lang, breadcrumbId: `${pageUrl}#breadcrumb` }),
+  breadcrumb(
+    [
+      { name: t("nav.home"), item: new URL(`${base}/`, siteConfig.url).href },
+      { name: t("nav.about"), item: pageUrl },
+    ],
+    pageUrl
+  ),
+]
+---
+
+<BaseLayout title={content.title} description={content.description} graph={graph}>
+  <Header lang={lang} />
+  <main>
+    <PageHero lang={lang} title={content.heading} subtitle={content.sub} crumbs={crumbs} />
+
+    <section class="py-20 sm:py-28">
+      <div class="mx-auto max-w-3xl px-6">
+        <h2 data-reveal class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{content.whyH}</h2>
+        <p data-reveal class="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">{content.why}</p>
+      </div>
+    </section>
+
+    <section class="border-t border-border bg-secondary/40 py-20 sm:py-24">
+      <div class="mx-auto max-w-3xl px-6">
+        <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{content.howH}</h2>
+        <div class="mt-10 flex flex-col gap-10">
+          {
+            content.principles.map((pr) => (
+              <div data-reveal>
+                <h3 class="text-xl font-medium tracking-tight">{pr.h}</h3>
+                <p class="mt-3 text-pretty leading-relaxed text-muted-foreground">{pr.p}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 sm:py-24">
+      <div class="mx-auto max-w-3xl px-6">
+        <h2 data-reveal class="text-2xl font-semibold tracking-tight sm:text-3xl">{content.whoH}</h2>
+        <p data-reveal class="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">{content.who}</p>
+      </div>
+    </section>
+
+    <ContactCTA lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

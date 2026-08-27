@@ -1,0 +1,79 @@
+---
+// Insights / blog. SR at /insights/, EN at /en/insights/. Honest empty state.
+import { getCollection } from "astro:content"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import Header from "@/components/sections/Header.astro"
+import Footer from "@/components/sections/Footer.astro"
+import PageHero from "@/components/sections/PageHero.astro"
+import { siteConfig } from "@/data/site.config"
+import { useTranslations, type Lang } from "@/lib/i18n"
+import { organization, webSite, webPage, breadcrumb } from "@/lib/schema"
+
+const lang = (Astro.currentLocale ?? "sr") as Lang
+const base = lang === "sr" ? "" : "/en"
+const t = useTranslations(lang)
+const pageUrl = new URL(`${base}/insights/`, siteConfig.url).href
+const meta = {
+  sr: {
+    title: "Blog - Outline.rs",
+    description: "Beleške o tome kako biti pronađen u doba AI pretrage: SEO, AEO i pravljenje sajtova koje citiraju.",
+    heading: "Blog.",
+    sub: "Jasne beleške o tome kako biti pronađen u doba AI pretrage.",
+    empty: "Naši prvi temeljni članci su na putu: praktični vodiči o rangiranju, citiranju od strane AI-ja i tome koliko zaista košta moderan sajt. Navratite uskoro.",
+    locale: "sr-RS",
+  },
+  en: {
+    title: "Insights - Outline.rs",
+    description: "Notes on getting found in the age of AI search: SEO, AEO, and building websites that get cited.",
+    heading: "Insights.",
+    sub: "Plain-spoken notes on getting found in the age of AI search.",
+    empty: "Our first cornerstone articles are on the way: practical guides on ranking, getting cited by AI, and what a modern website actually costs. Check back soon.",
+    locale: "en-GB",
+  },
+}[lang]
+const crumbs = [{ name: t("nav.home"), href: `${base}/` }, { name: t("nav.insights") }]
+const graph = [
+  organization(),
+  webSite(lang),
+  webPage({ url: pageUrl, title: meta.title, description: meta.description, lang, breadcrumbId: `${pageUrl}#breadcrumb` }),
+  breadcrumb(
+    [
+      { name: t("nav.home"), item: new URL(`${base}/`, siteConfig.url).href },
+      { name: t("nav.insights"), item: pageUrl },
+    ],
+    pageUrl
+  ),
+]
+const posts = (await getCollection("posts"))
+  .filter((p) => p.data.lang === lang && !p.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+---
+
+<BaseLayout title={meta.title} description={meta.description} graph={graph}>
+  <Header lang={lang} />
+  <main>
+    <PageHero lang={lang} title={meta.heading} subtitle={meta.sub} crumbs={crumbs} />
+    <section class="py-20 sm:py-28">
+      <div class="mx-auto max-w-3xl px-6">
+        {
+          posts.length === 0 ? (
+            <p class="text-pretty text-lg text-muted-foreground">{meta.empty}</p>
+          ) : (
+            <div class="divide-y divide-border border-y border-border">
+              {posts.map((p) => (
+                <a href={`${base}/insights/${p.data.slug}/`} data-reveal class="group flex flex-col gap-1.5 py-7 transition-colors hover:bg-secondary/40">
+                  <time datetime={p.data.date.toISOString()} class="text-xs uppercase tracking-wide text-muted-foreground">
+                    {p.data.date.toLocaleDateString(meta.locale, { year: "numeric", month: "short", day: "numeric" })}
+                  </time>
+                  <h2 class="text-xl font-medium tracking-tight group-hover:text-primary">{p.data.title}</h2>
+                  <p class="text-muted-foreground">{p.data.description}</p>
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

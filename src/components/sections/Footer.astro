@@ -1,0 +1,88 @@
+---
+// Footer, brand, the motto as tagline, Belgrade (city only, no street/personal
+// data), anchor nav, language switch. Social links render only if provided.
+import { useTranslations, getRouteAlternate, type Lang } from "@/lib/i18n"
+import settings from "@/content/settings.json"
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = useTranslations(lang)
+const other: Lang = lang === "en" ? "sr" : "en"
+const altHref = getRouteAlternate(Astro.url, other)
+const year = new Date().getFullYear()
+const tagline = settings.hero[lang].title
+const socials = settings.business.socials ?? []
+
+const base = lang === "sr" ? "" : "/en"
+const nav = [
+  { label: t("nav.services"), href: `${base}/services/` },
+  { label: t("nav.work"), href: `${base}/work/` },
+  { label: t("nav.about"), href: `${base}/about/` },
+  { label: t("nav.insights"), href: `${base}/insights/` },
+  { label: t("nav.contact"), href: `${base}/contact/` },
+]
+const legal =
+  lang === "en"
+    ? [
+        { label: "Privacy", href: `${base}/privacy/` },
+        { label: "Cookies", href: `${base}/cookies/` },
+      ]
+    : [
+        { label: "Privatnost", href: `${base}/privacy/` },
+        { label: "Kolačići", href: `${base}/cookies/` },
+      ]
+---
+
+<footer class="border-t border-border bg-muted/30">
+  <div class="mx-auto max-w-6xl px-6 py-14">
+    <div class="flex flex-col justify-between gap-10 sm:flex-row sm:items-start">
+      <div class="max-w-sm">
+        <div class="flex items-center gap-2.5">
+          <img src="/logo.svg" alt="" width="28" height="28" class="h-6 w-auto" />
+          <span class="text-base font-medium tracking-tight">Outline<span class="text-muted-foreground">.rs</span></span>
+        </div>
+        <p class="mt-4 text-pretty text-sm text-muted-foreground">{tagline}</p>
+      </div>
+
+      <nav class="flex flex-col gap-3 text-sm" aria-label="Footer">
+        {
+          nav.map((i) => (
+            <a href={i.href} class="text-muted-foreground transition-colors hover:text-foreground">
+              {i.label}
+            </a>
+          ))
+        }
+        <a href={altHref} class="text-muted-foreground transition-colors hover:text-foreground">
+          {t("lang.switchTo")}
+        </a>
+      </nav>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} Outline.rs. {t("footer.rights")}</p>
+      <p>{t("footer.madeIn")}</p>
+      <div class="flex gap-4">
+        {
+          legal.map((l) => (
+            <a href={l.href} class="transition-colors hover:text-foreground">
+              {l.label}
+            </a>
+          ))
+        }
+      </div>
+      {
+        socials.length > 0 && (
+          <div class="flex gap-4">
+            {socials.map((s: { url: string }) => (
+              <a href={s.url} class="transition-colors hover:text-foreground" rel="noopener noreferrer">
+                {new URL(s.url).hostname.replace("www.", "")}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</footer>

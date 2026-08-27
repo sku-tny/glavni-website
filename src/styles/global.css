@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── Outline.rs brand tokens ───────────────────────────────────────────────
+   Committed color strategy. Identity = the logo gradient indigo (#262A7C) →
+   magenta (#A52D8C). Ink is deep indigo-navy, never pure black. Rebrand a client
+   by editing ONLY these OKLCH values (CLAUDE.md §6). */
+:root {
+  --radius: 0.625rem;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.045 285);
+  --card: oklch(0.992 0.003 300);
+  --card-foreground: oklch(0.21 0.045 285);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.045 285);
+
+  --primary: oklch(0.48 0.21 312);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.014 312);
+  --secondary-foreground: oklch(0.3 0.09 305);
+  --muted: oklch(0.965 0.006 300);
+  --muted-foreground: oklch(0.47 0.03 290);
+  --accent: oklch(0.94 0.035 322);
+  --accent-foreground: oklch(0.33 0.13 315);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --border: oklch(0.91 0.012 300);
+  --input: oklch(0.91 0.012 300);
+  --ring: oklch(0.48 0.21 312);
+
+  /* Brand gradient stops, the identity (shared across light/dark). */
+  --brand-from: oklch(0.36 0.16 277);
+  --brand-via: oklch(0.45 0.21 320);
+  --brand-to: oklch(0.56 0.22 352);
+  --brand-gradient: linear-gradient(
+    100deg,
+    var(--brand-from),
+    var(--brand-via) 50%,
+    var(--brand-to)
+  );
+}
+
+.dark {
+  --background: oklch(0.16 0.03 285);
+  --foreground: oklch(0.97 0.006 300);
+  --card: oklch(0.2 0.034 285);
+  --card-foreground: oklch(0.97 0.006 300);
+  --popover: oklch(0.2 0.034 285);
+  --popover-foreground: oklch(0.97 0.006 300);
+
+  --primary: oklch(0.66 0.2 318);
+  --primary-foreground: oklch(0.16 0.03 285);
+  --secondary: oklch(0.26 0.04 290);
+  --secondary-foreground: oklch(0.97 0.006 300);
+  --muted: oklch(0.25 0.035 290);
+  --muted-foreground: oklch(0.74 0.03 300);
+  --accent: oklch(0.3 0.08 315);
+  --accent-foreground: oklch(0.95 0.02 320);
+  --destructive: oklch(0.704 0.191 22.216);
+
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.66 0.2 318);
+
+  --brand-from: oklch(0.5 0.18 278);
+  --brand-via: oklch(0.58 0.22 320);
+  --brand-to: oklch(0.66 0.22 352);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-2xl: calc(var(--radius) + 14px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand-from: var(--brand-from);
+  --color-brand-via: var(--brand-via);
+  --color-brand-to: var(--brand-to);
+
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--brand-via) 30%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Brand utilities (gradient lives in fills/borders/mesh, NEVER text) ──── */
+.bg-brand-gradient {
+  background: var(--brand-gradient);
+}
+
+/* Gradient hairline border via padding-box/border-box trick. */
+.border-gradient {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--brand-gradient) border-box;
+}
+
+/* Vivid hero gradient, CSS base (always renders, colorful even frozen / no-JS);
+   the animated GradientCanvas rides on top when JS is on. Dark enough for white text. */
+.hero-vivid {
+  background:
+    radial-gradient(55% 75% at 82% 6%, color-mix(in oklch, var(--brand-to) 60%, transparent), transparent 62%),
+    radial-gradient(52% 72% at 10% 98%, color-mix(in oklch, var(--brand-from) 66%, transparent), transparent 60%),
+    linear-gradient(135deg, oklch(0.27 0.13 280), oklch(0.4 0.2 312) 48%, oklch(0.46 0.2 350));
+}
+
+/* Atmospheric hero mesh, pure CSS, no image → no heavy LCP. */
+.hero-mesh {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(38% 50% at 12% 4%, color-mix(in oklch, var(--brand-from) 46%, transparent), transparent 72%),
+    radial-gradient(44% 56% at 92% -4%, color-mix(in oklch, var(--brand-to) 42%, transparent), transparent 72%),
+    radial-gradient(36% 44% at 64% 24%, color-mix(in oklch, var(--brand-via) 30%, transparent), transparent 76%);
+}
+
+/* Marquee track (used for the logo/keyword ticker). */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+
+/* Reveal animations, CSS-driven so content is NEVER gated behind JavaScript
+   (no blank sections, no flash, works for crawlers and every browser). Hero items
+   animate in on load; below-the-fold items use scroll-driven animation where
+   supported and are simply visible otherwise. Animations END visible, so nothing
+   can get stuck hidden. */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-reveal] {
+    animation: reveal-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: reveal-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}

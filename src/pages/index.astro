@@ -1,0 +1,53 @@
+---
+// Home. Serbian at "/", English at "/en/" (same file, copied to /en/). Locale is
+// derived from Astro.currentLocale so one source serves both routes.
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import Header from "@/components/sections/Header.astro"
+import Hero from "@/components/sections/Hero.astro"
+import Marquee from "@/components/sections/Marquee.astro"
+import Services from "@/components/sections/Services.astro"
+import GetFound from "@/components/sections/GetFound.astro"
+import Proof from "@/components/sections/Proof.astro"
+import Process from "@/components/sections/Process.astro"
+import WorkTeaser from "@/components/sections/WorkTeaser.astro"
+import ContactCTA from "@/components/sections/ContactCTA.astro"
+import Footer from "@/components/sections/Footer.astro"
+import settings from "@/content/settings.json"
+import { siteConfig } from "@/data/site.config"
+import { organization, webSite, webPage } from "@/lib/schema"
+import type { Lang } from "@/lib/i18n"
+
+const lang = (Astro.currentLocale ?? "sr") as Lang
+const base = lang === "sr" ? "" : "/en"
+const pageUrl = new URL(`${base}/`, siteConfig.url).href
+const meta = {
+  sr: {
+    title: "Outline.rs - Izrada sajtova, SEO i AI pretraga",
+    description: settings.hero.sr.subtitle,
+  },
+  en: {
+    title: "Outline.rs - Web design, SEO & AI-search studio",
+    description: settings.hero.en.subtitle,
+  },
+}[lang]
+const graph = [
+  organization(),
+  webSite(lang),
+  webPage({ url: pageUrl, title: meta.title, description: meta.description, lang }),
+]
+---
+
+<BaseLayout title={meta.title} description={meta.description} graph={graph}>
+  <Header lang={lang} />
+  <main>
+    <Hero lang={lang} />
+    <Marquee lang={lang} />
+    <Services lang={lang} />
+    <GetFound lang={lang} />
+    <Proof lang={lang} />
+    <Process lang={lang} />
+    <WorkTeaser lang={lang} />
+    <ContactCTA lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

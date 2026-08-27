@@ -1,0 +1,230 @@
+# ── Outline CMS ──────────────────────────────────────────────────────────
+# Branded Sveltia CMS (Decap-compatible). Clients edit at /admin.
+#
+# PRODUCTION SETUP: set `repo` to the GitHub repo and `base_url` to the shared
+# Outline OAuth worker. For local testing keep `local_backend` and run
+# `npx decap-server` alongside `npm run dev` (no GitHub needed).
+
+backend:
+  name: github
+  repo: outline-rs/website # TODO: confirm the GitHub repo (org/name)
+  branch: main
+  base_url: https://outline-cms-auth.YOURNAME.workers.dev # TODO: shared OAuth worker
+
+# Lets you test the CMS locally with no auth: run `npx decap-server`.
+local_backend: true
+
+site_url: https://outline.rs
+display_url: https://outline.rs
+logo_url: /logo.svg
+
+# Uploaded photos are committed to the repo and served from /uploads.
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: site
+    label: "Site settings"
+    delete: false
+    files:
+      - name: settings
+        label: "Business, brand & hero"
+        file: "src/content/settings.json"
+        editor:
+          preview: false
+        fields:
+          - name: brand
+            label: Brand
+            widget: object
+            fields:
+              - { name: name, label: "Business name", widget: string }
+          - name: business
+            label: "Business / contact"
+            widget: object
+            fields:
+              - { name: email, label: Email, widget: string, required: false }
+              - { name: phone, label: Phone, widget: string, required: false }
+              # Dormant lead channels — fill to switch them on across the site.
+              - { name: whatsapp, label: "WhatsApp number (intl, no +)", widget: string, required: false }
+              - { name: viber, label: "Viber number (intl, no +)", widget: string, required: false }
+              - { name: calendly, label: "Calendly URL", widget: string, required: false }
+              - name: address
+                label: Address
+                widget: object
+                required: false
+                fields:
+                  - { name: street, label: Street, widget: string, required: false }
+                  - { name: locality, label: City, widget: string, required: false, default: "Beograd" }
+                  - { name: region, label: Region, widget: string, required: false }
+                  - { name: postalCode, label: "Postal code", widget: string, required: false }
+                  - { name: country, label: Country, widget: string, default: "RS" }
+              - name: socials
+                label: "Social links"
+                widget: list
+                required: false
+                field: { name: url, label: URL, widget: string }
+          - name: hero
+            label: "Hero section"
+            widget: object
+            fields:
+              - name: en
+                label: "Hero — English"
+                widget: object
+                fields:
+                  - { name: eyebrow, label: Eyebrow, widget: string, required: false }
+                  - { name: title, label: Title, widget: string }
+                  - { name: subtitle, label: Subtitle, widget: text, required: false }
+                  - { name: ctaLabel, label: "Button label", widget: string }
+                  - { name: ctaHref, label: "Button link", widget: string, default: "#contact" }
+              - name: sr
+                label: "Hero — Srpski"
+                widget: object
+                fields:
+                  - { name: eyebrow, label: Eyebrow, widget: string, required: false }
+                  - { name: title, label: Naslov, widget: string }
+                  - { name: subtitle, label: Podnaslov, widget: text, required: false }
+                  - { name: ctaLabel, label: "Tekst dugmeta", widget: string }
+                  - { name: ctaHref, label: "Link dugmeta", widget: string, default: "#contact" }
+          - name: about
+            label: "About / Founders"
+            widget: object
+            required: false
+            fields:
+              - name: founders
+                label: Founders
+                widget: list
+                required: false
+                summary: "{{fields.name}}"
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: role, label: Role, widget: string, required: false }
+                  - { name: photo, label: Photo, widget: image, required: false }
+                  - name: sameAs
+                    label: "Social links (LinkedIn, etc.)"
+                    widget: list
+                    required: false
+                    field: { name: url, label: URL, widget: string }
+                  - name: en
+                    label: "Bio — English"
+                    widget: object
+                    required: false
+                    fields:
+                      - { name: bio, label: Bio, widget: text, required: false }
+                  - name: sr
+                    label: "Bio — Srpski"
+                    widget: object
+                    required: false
+                    fields:
+                      - { name: bio, label: Bio, widget: text, required: false }
+
+  - name: services
+    label: Services
+    label_singular: Service
+    folder: "src/content/services"
+    extension: json
+    format: json
+    create: true
+    slug: "{{fields.slug}}"
+    summary: "{{en.title}}"
+    fields:
+      - { name: order, label: "Sort order", widget: number, default: 0, value_type: int }
+      - { name: slug, label: Slug, widget: string, hint: "url id, e.g. web-design" }
+      - { name: icon, label: "Lucide icon name", widget: string, required: false }
+      - name: en
+        label: English
+        widget: object
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: description, label: Description, widget: text }
+      - name: sr
+        label: Srpski
+        widget: object
+        fields:
+          - { name: title, label: Naslov, widget: string }
+          - { name: description, label: Opis, widget: text }
+
+  - name: work
+    label: Work
+    label_singular: "Case study"
+    folder: "src/content/work"
+    extension: json
+    format: json
+    create: true
+    slug: "{{fields.slug}}"
+    summary: "{{en.title}}"
+    fields:
+      - { name: order, label: "Sort order", widget: number, default: 0, value_type: int }
+      - { name: slug, label: Slug, widget: string, hint: "url id, shared across languages" }
+      - { name: client, label: Client, widget: string }
+      - { name: year, label: Year, widget: string, required: false }
+      - { name: url, label: "Live URL", widget: string, required: false }
+      - { name: cover, label: "Cover image", widget: image, required: false }
+      - name: tags
+        label: Tags
+        widget: list
+        required: false
+        field: { name: tag, label: Tag, widget: string }
+      - name: en
+        label: English
+        widget: object
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: summary, label: Summary, widget: text }
+          - { name: body, label: Body, widget: markdown, required: false }
+      - name: sr
+        label: Srpski
+        widget: object
+        fields:
+          - { name: title, label: Naslov, widget: string }
+          - { name: summary, label: "Sažetak", widget: text }
+          - { name: body, label: Tekst, widget: markdown, required: false }
+
+  - name: insights
+    label: "Insights (blog)"
+    label_singular: Post
+    folder: "src/content/insights"
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{fields.slug}}-{{fields.lang}}"
+    summary: "{{title}} · {{lang}}"
+    fields:
+      - { name: lang, label: Language, widget: select, options: ["en", "sr"], default: "en" }
+      - { name: slug, label: Slug, widget: string, hint: "shared across languages, e.g. get-cited-by-ai" }
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Description, widget: text }
+      - { name: date, label: Date, widget: datetime }
+      - { name: updated, label: Updated, widget: datetime, required: false }
+      - { name: author, label: Author, widget: string, required: false }
+      - { name: cover, label: "Cover image", widget: image, required: false }
+      - name: tags
+        label: Tags
+        widget: list
+        required: false
+        field: { name: tag, label: Tag, widget: string }
+      - { name: draft, label: Draft, widget: boolean, default: false }
+      - { name: body, label: Body, widget: markdown }
+
+  - name: testimonials
+    label: Testimonials
+    label_singular: Testimonial
+    folder: "src/content/testimonials"
+    extension: json
+    format: json
+    create: true
+    slug: "{{fields.author}}"
+    summary: "{{author}}"
+    fields:
+      - { name: order, label: "Sort order", widget: number, default: 0, value_type: int }
+      - { name: author, label: Author, widget: string }
+      - { name: role, label: Role, widget: string, required: false }
+      - name: en
+        label: English
+        widget: object
+        fields:
+          - { name: quote, label: Quote, widget: text }
+      - name: sr
+        label: Srpski
+        widget: object
+        fields:
+          - { name: quote, label: Citat, widget: text }

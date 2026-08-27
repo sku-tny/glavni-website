@@ -1,0 +1,118 @@
+---
+// Service pages. SR at /services/<slug>/, EN at /en/services/<slug>/ (locale from
+// currentLocale). One template → all five pages via getStaticPaths.
+import type { GetStaticPaths } from "astro"
+import { services } from "@/data/services"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import Header from "@/components/sections/Header.astro"
+import Footer from "@/components/sections/Footer.astro"
+import PageHero from "@/components/sections/PageHero.astro"
+import ContactCTA from "@/components/sections/ContactCTA.astro"
+import { siteConfig } from "@/data/site.config"
+import { useTranslations, type Lang } from "@/lib/i18n"
+import { organization, webSite, webPage, breadcrumb, service as serviceSchema, faqPage } from "@/lib/schema"
+
+export const getStaticPaths = (() =>
+  services.map((s) => ({ params: { service: s.slug }, props: { service: s } }))) satisfies GetStaticPaths
+
+const { service } = Astro.props
+const lang = (Astro.currentLocale ?? "sr") as Lang
+const base = lang === "sr" ? "" : "/en"
+const t = useTranslations(lang)
+const c = service[lang]
+const name = service.name[lang]
+
+const pageUrl = new URL(`${base}/services/${service.slug}/`, siteConfig.url).href
+const title = `${name} - Outline.rs`
+const description = c.subtitle
+const included = lang === "sr" ? "Šta je uključeno" : "What's included"
+const faqLabel = lang === "sr" ? "Česta pitanja" : "FAQ"
+
+const crumbs = [
+  { name: t("nav.home"), href: `${base}/` },
+  { name: t("nav.services"), href: `${base}/services/` },
+  { name },
+]
+const graph = [
+  organization(),
+  webSite(lang),
+  webPage({ url: pageUrl, title, description, lang, breadcrumbId: `${pageUrl}#breadcrumb` }),
+  breadcrumb(
+    [
+      { name: t("nav.home"), item: new URL(`${base}/`, siteConfig.url).href },
+      { name: t("nav.services"), item: new URL(`${base}/services/`, siteConfig.url).href },
+      { name, item: pageUrl },
+    ],
+    pageUrl
+  ),
+  serviceSchema({ name, description: c.subtitle, slug: service.slug }),
+  faqPage(c.faq.map((f) => ({ question: f.q, answer: f.a })), pageUrl),
+]
+---
+
+<BaseLayout title={title} description={description} graph={graph}>
+  <Header lang={lang} />
+  <main>
+    <PageHero lang={lang} title={c.title} subtitle={c.subtitle} crumbs={crumbs} />
+
+    <section class="py-20 sm:py-28">
+      <div class="mx-auto max-w-3xl px-6">
+        <p class="text-pretty text-xl leading-relaxed text-muted-foreground">{c.intro}</p>
+        <div class="mt-16 flex flex-col gap-14">
+          {
+            c.qas.map((qa) => (
+              <div data-reveal>
+                <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{qa.q}</h2>
+                <p class="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">{qa.a}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="border-t border-border bg-secondary/40 py-20 sm:py-24">
+      <div class="mx-auto max-w-3xl px-6">
+        <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{included}</h2>
+        <ul class="mt-8 flex flex-col gap-4">
+          {
+            c.deliverables.map((d) => (
+              <li data-reveal class="flex items-start gap-3 text-lg">
+                <span class="mt-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </span>
+                <span>{d}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="py-20 sm:py-24">
+      <div class="mx-auto max-w-3xl px-6">
+        <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{faqLabel}</h2>
+        <div class="mt-8 divide-y divide-border border-y border-border">
+          {
+            c.faq.map((f) => (
+              <details data-reveal class="group py-5">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <svg class="shrink-0 transition-transform duration-300 group-open:rotate-45" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </summary>
+                <p class="mt-3 max-w-2xl text-pretty leading-relaxed text-muted-foreground">{f.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <ContactCTA lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

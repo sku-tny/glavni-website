@@ -1,0 +1,25 @@
+---
+// Found · Crafted · Booked, the three-jobs promise as a quiet trust strip.
+// The labels carry the brand gradient (a deliberate, sparing brand accent).
+import { home } from "@/data/home"
+import type { Lang } from "@/lib/i18n"
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const { pillars } = home[lang]
+---
+
+<section class="border-y border-border bg-muted/40">
+  <div class="mx-auto grid max-w-6xl gap-8 px-6 py-12 sm:grid-cols-3">
+    {
+      pillars.map((p) => (
+        <div class="reveal flex flex-col gap-1.5">
+          <span class="text-gradient text-sm font-semibold uppercase tracking-wider">{p.label}</span>
+          <span class="text-sm text-muted-foreground">{p.text}</span>
+        </div>
+      ))
+    }
+  </div>
+</section>

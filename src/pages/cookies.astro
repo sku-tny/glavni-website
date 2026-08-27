@@ -1,0 +1,63 @@
+---
+// Cookie policy. SR at /cookies/, EN at /en/cookies/. Cookieless by design.
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import Header from "@/components/sections/Header.astro"
+import Footer from "@/components/sections/Footer.astro"
+import PageHero from "@/components/sections/PageHero.astro"
+import { siteConfig } from "@/data/site.config"
+import { useTranslations, type Lang } from "@/lib/i18n"
+import { organization, webSite, webPage } from "@/lib/schema"
+
+const lang = (Astro.currentLocale ?? "sr") as Lang
+const base = lang === "sr" ? "" : "/en"
+const t = useTranslations(lang)
+const pageUrl = new URL(`${base}/cookies/`, siteConfig.url).href
+const c = {
+  sr: {
+    title: "Politika kolačića - Outline.rs",
+    description: "Outline.rs je bez kolačića po dizajnu: bez kolačića za praćenje ili reklamiranje.",
+    crumb: "Kolačići",
+    heading: "Politika kolačića",
+    updated: "Poslednje ažuriranje: 21. jun 2026.",
+    intro: "Ovaj sajt je napravljen da podrazumevano poštuje vašu privatnost.",
+    blocks: [
+      ["Ne koristimo kolačiće za praćenje", "Outline.rs ne postavlja reklamne ni analitičke kolačiće i ne prati vas po sajtovima. Statistika posetilaca, ako je vodimo, koristi servis bez kolačića koji ne čuva lične podatke, zato ovde nećete videti banner za kolačiće."],
+      ["Ako se to ikad promeni", "Ako kasnije dodamo funkciju koja zahteva neophodne kolačiće ili sadržaj trećih strana (na primer ugrađenu mapu ili video), prvo ćemo tražiti vašu saglasnost i omogućiti da odbijete jednako lako kao što prihvatate."],
+    ],
+    contactH: "Kontakt",
+    contact: "Pitanja? Obratite nam se preko",
+    contactLink: "kontakt stranice",
+  },
+  en: {
+    title: "Cookie Policy - Outline.rs",
+    description: "Outline.rs is cookieless by design: no tracking or marketing cookies.",
+    crumb: "Cookies",
+    heading: "Cookie Policy",
+    updated: "Last updated: 21 June 2026.",
+    intro: "This website is built to respect your privacy by default.",
+    blocks: [
+      ["We don't use tracking cookies", "Outline.rs sets no advertising or analytics cookies and does not track you across sites. Any visitor statistics we keep use a cookieless, privacy-friendly service that stores no personal data, which is why you won't see a cookie banner here."],
+      ["If that ever changes", "If we later add a feature that requires non-essential cookies or third-party embeds (for example an embedded map or video), we will ask for your consent first and let you decline as easily as accept."],
+    ],
+    contactH: "Contact",
+    contact: "Questions? Reach us via the",
+    contactLink: "contact page",
+  },
+}[lang]
+const graph = [organization(), webSite(lang), webPage({ url: pageUrl, title: c.title, description: c.description, lang })]
+---
+
+<BaseLayout title={c.title} description={c.description} noindex={true} graph={graph}>
+  <Header lang={lang} />
+  <main>
+    <PageHero lang={lang} title={c.heading} crumbs={[{ name: t("nav.home"), href: `${base}/` }, { name: c.crumb }]} />
+    <section class="py-16 sm:py-24">
+      <div class="mx-auto flex max-w-3xl flex-col gap-8 px-6 text-pretty leading-relaxed text-muted-foreground [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-foreground">
+        <p>{c.updated} {c.intro}</p>
+        {c.blocks.map(([h, p]) => (<div><h2>{h}</h2><p class="mt-3">{p}</p></div>))}
+        <div><h2>{c.contactH}</h2><p class="mt-3">{c.contact} <a href={`${base}/contact/`} class="text-primary underline-offset-4 hover:underline">{c.contactLink}</a>.</p></div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

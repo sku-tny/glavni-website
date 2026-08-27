@@ -1,0 +1,39 @@
+---
+// Capability marquee, a quiet, always-moving ticker that shows breadth without
+// a 3-column "pillars" grid. CSS animation (pauses under reduced-motion).
+import type { Lang } from "@/lib/i18n"
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+
+const words: Record<Lang, string[]> = {
+  en: [
+    "Web design", "SEO", "AEO", "Google AI Overviews", "ChatGPT citations",
+    "Perplexity", "Schema markup", "Core Web Vitals", "Video", "NFC reviews",
+    "Bilingual EN · SR", "Belgrade → worldwide",
+  ],
+  sr: [
+    "Izrada sajtova", "SEO", "AEO", "Google AI pregledi", "ChatGPT citati",
+    "Perplexity", "Schema oznake", "Brzina sajta", "Video", "NFC recenzije",
+    "Dvojezično EN · SR", "Beograd → svet",
+  ],
+}
+const items = words[lang]
+// Two copies so the -50% loop is seamless.
+const loop = [...items, ...items]
+---
+
+<section class="overflow-hidden border-y border-border bg-secondary/50 py-5" aria-hidden="true">
+  <div class="marquee-track gap-10 whitespace-nowrap">
+    {
+      loop.map((w) => (
+        <span class="flex items-center gap-10 text-sm font-medium text-muted-foreground">
+          {w}
+          <span class="h-1 w-1 rounded-full bg-brand-gradient"></span>
+        </span>
+      ))
+    }
+  </div>
+</section>

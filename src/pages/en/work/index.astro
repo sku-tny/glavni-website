@@ -1,0 +1,90 @@
+---
+// Work. Ready-to-fill; honest empty state. SR at /work/, EN at /en/work/.
+import { getCollection } from "astro:content"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import Header from "@/components/sections/Header.astro"
+import Footer from "@/components/sections/Footer.astro"
+import PageHero from "@/components/sections/PageHero.astro"
+import ContactCTA from "@/components/sections/ContactCTA.astro"
+import { siteConfig } from "@/data/site.config"
+import { useTranslations, type Lang } from "@/lib/i18n"
+import { organization, webSite, webPage, breadcrumb } from "@/lib/schema"
+
+const lang = (Astro.currentLocale ?? "sr") as Lang
+const base = lang === "sr" ? "" : "/en"
+const t = useTranslations(lang)
+const pageUrl = new URL(`${base}/work/`, siteConfig.url).href
+const meta = {
+  sr: {
+    title: "Radovi - Outline.rs",
+    description: "Izabrani radovi studija Outline.rs: brzi sajtovi koji se pronalaze i rezervišu, za klijente u Srbiji i širom sveta.",
+    heading: "Izabrani radovi.",
+    sub: "Rastući portfolio sajtova napravljenih da budu pronađeni, da im veruju i da ih rezervišu.",
+    empty: "Trenutno gradimo za naše prve partnere. Želite li da vaš projekat bude jedan od ovde prikazanih primera?",
+    cta: "Postanite prvi partner",
+  },
+  en: {
+    title: "Work - Outline.rs",
+    description: "Selected work from Outline.rs: fast, found, and booked websites for clients in Serbia and worldwide.",
+    heading: "Selected work.",
+    sub: "A growing portfolio of sites built to be found, trusted, and booked.",
+    empty: "We're building for our first partners right now. Want your project to be one of the case studies featured here?",
+    cta: "Become an early partner",
+  },
+}[lang]
+const crumbs = [{ name: t("nav.home"), href: `${base}/` }, { name: t("nav.work") }]
+const graph = [
+  organization(),
+  webSite(lang),
+  webPage({ url: pageUrl, title: meta.title, description: meta.description, lang, breadcrumbId: `${pageUrl}#breadcrumb` }),
+  breadcrumb(
+    [
+      { name: t("nav.home"), item: new URL(`${base}/`, siteConfig.url).href },
+      { name: t("nav.work"), item: pageUrl },
+    ],
+    pageUrl
+  ),
+]
+const items = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order)
+---
+
+<BaseLayout title={meta.title} description={meta.description} graph={graph}>
+  <Header lang={lang} />
+  <main>
+    <PageHero lang={lang} title={meta.heading} subtitle={meta.sub} crumbs={crumbs} />
+    <section class="py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl px-6">
+        {
+          items.length === 0 ? (
+            <div class="border-gradient flex flex-col items-start gap-6 rounded-2xl p-10 sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-14">
+              <p class="max-w-xl text-pretty text-lg text-muted-foreground">{meta.empty}</p>
+              <a href={`${base}/contact/`} class="shrink-0 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90">
+                {meta.cta}
+              </a>
+            </div>
+          ) : (
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((entry) => (
+                <a href={`${base}/work/${entry.data.slug}/`} data-reveal class="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-xl">
+                  {entry.data.cover && (
+                    <img src={entry.data.cover} alt="" width="640" height="400" loading="lazy" class="aspect-[16/10] w-full object-cover" />
+                  )}
+                  <div class="flex flex-col gap-2 p-6">
+                    <span class="text-xs uppercase tracking-wide text-muted-foreground">
+                      {entry.data.client}
+                      {entry.data.year ? ` · ${entry.data.year}` : ""}
+                    </span>
+                    <h2 class="text-lg font-medium">{entry.data[lang].title}</h2>
+                    <p class="text-sm text-muted-foreground">{entry.data[lang].summary}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+    <ContactCTA lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

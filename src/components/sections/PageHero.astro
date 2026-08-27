@@ -1,0 +1,57 @@
+---
+// Reusable inner-page hero, vivid CSS gradient (same energy as the homepage,
+// lighter weight: no animated canvas), breadcrumb + title + optional subtitle.
+import type { Lang } from "@/lib/i18n"
+
+interface Crumb {
+  name: string
+  href?: string
+}
+interface Props {
+  lang: Lang
+  title: string
+  subtitle?: string
+  crumbs?: Crumb[]
+}
+const { title, subtitle, crumbs = [] } = Astro.props
+---
+
+<section class="hero-vivid relative isolate overflow-hidden text-white">
+  <div
+    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e0926]/65 via-[#0e0926]/10 to-transparent"
+    aria-hidden="true">
+  </div>
+  <div class="relative z-10 mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    {
+      crumbs.length > 0 && (
+        <nav class="mb-6 flex flex-wrap items-center gap-2 text-sm text-white/60" aria-label="Breadcrumb">
+          {crumbs.map((c, i) => (
+            <span class="flex items-center gap-2">
+              {i > 0 && <span class="text-white/30">/</span>}
+              {c.href ? (
+                <a href={c.href} class="transition-colors hover:text-white">
+                  {c.name}
+                </a>
+              ) : (
+                <span class="text-white/90">{c.name}</span>
+              )}
+            </span>
+          ))}
+        </nav>
+      )
+    }
+    <h1
+      data-hero-reveal
+      class="max-w-3xl text-balance font-semibold leading-[1.02] tracking-tight text-[clamp(2.25rem,6vw,4rem)]"
+    >
+      {title}
+    </h1>
+    {
+      subtitle && (
+        <p data-hero-reveal class="mt-5 max-w-2xl text-pretty text-lg text-white/75">
+          {subtitle}
+        </p>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,39 @@
+{
+  "brand": {
+    "name": "Outline.rs"
+  },
+  "business": {
+    "email": "",
+    "phone": "",
+    "whatsapp": "",
+    "viber": "",
+    "calendly": "",
+    "address": {
+      "street": "",
+      "locality": "Beograd",
+      "region": "",
+      "postalCode": "",
+      "country": "RS"
+    },
+    "socials": []
+  },
+  "hero": {
+    "en": {
+      "eyebrow": "Belgrade-based, working worldwide",
+      "title": "Your personal anchor in the age of AI",
+      "subtitle": "We build fast, beautiful websites that rank on Google, get cited by AI, and turn visitors into clients.",
+      "ctaLabel": "Get a free consultation",
+      "ctaHref": "#contact"
+    },
+    "sr": {
+      "eyebrow": "Iz Beograda, radimo širom sveta",
+      "title": "Vaš lični oslonac u doba veštačke inteligencije",
+      "subtitle": "Pravimo brze i lepe sajtove koji se rangiraju na Google-u, citiraju ih AI pretraživači i pretvaraju posetioce u klijente.",
+      "ctaLabel": "Zakažite besplatne konsultacije",
+      "ctaHref": "#contact"
+    }
+  },
+  "about": {
+    "founders": []
+  }
+}

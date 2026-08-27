@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/global.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "iconLibrary": "lucide",
+  "registries": {
+    "@creative-tim": "https://www.creative-tim.com/ui/r/{name}.json",
+    "@tailark": "https://tailark.com/r/{name}.json",
+    "@aceternity": "https://ui.aceternity.com/registry/{name}.json",
+    "@magicui": "https://magicui.design/r/{name}",
+    "@cult-ui": "https://cult-ui.com/r/{name}.json",
+    "@aliimam": "https://aliimam.in/r/{name}.json",
+    "@componentry": "https://componentry.fun/r/{name}.json",
+    "@watermelon": "https://raw.githubusercontent.com/WatermelonCorp/watermellon-registry/main/public/r/{name}.json"
+  }
+}

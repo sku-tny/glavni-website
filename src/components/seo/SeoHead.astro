@@ -1,0 +1,88 @@
+---
+// Per-page <head> SEO meta: title, description, canonical, PER-PAGE reciprocal
+// hreflang (the fix for the old homepage-only bug), Open Graph + Twitter.
+// Canonical and the hreflang self-reference are derived from the SAME normalized
+// path so they always agree. og:image must be JPG/PNG 1200x630 (CLAUDE.md §11).
+import { siteConfig } from "@/data/site.config"
+import {
+  getLangFromUrl,
+  getRouteAlternate,
+  hreflang,
+  ogLocale,
+  localeOrder,
+  defaultLang,
+} from "@/lib/i18n"
+
+interface Props {
+  title: string
+  description?: string
+  ogImage?: string
+  ogType?: "website" | "article"
+  noindex?: boolean
+  publishedTime?: string
+  modifiedTime?: string
+}
+
+const {
+  title,
+  description = "",
+  ogImage = siteConfig.og.fallbackImage,
+  ogType = "website",
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+} = Astro.props
+
+const lang = getLangFromUrl(Astro.url)
+const absolute = (path: string) => new URL(path, siteConfig.url).href
+
+// Canonical = the normalized self path (same source as the hreflang self-ref).
+const canonical = absolute(getRouteAlternate(Astro.url, lang))
+const ogImageUrl = absolute(ogImage)
+
+// Per-page reciprocal hreflang for every locale + x-default → default locale.
+const alternates = localeOrder.map((l) => ({
+  hreflang: hreflang[l],
+  href: absolute(getRouteAlternate(Astro.url, l)),
+}))
+const xDefault = absolute(getRouteAlternate(Astro.url, defaultLang))
+---
+
+<title>{title}</title>
+{description && <meta name="description" content={description} />}
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<link rel="canonical" href={canonical} />
+
+{/* hreflang, per-page reciprocal alternates */}
+{alternates.map((alt) => (
+  <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+))}
+<link rel="alternate" hreflang="x-default" href={xDefault} />
+
+{/* Open Graph */}
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content={ogLocale[lang]} />
+{
+  ogType === "article" && publishedTime && (
+    <meta property="article:published_time" content={publishedTime} />
+  )
+}
+{
+  ogType === "article" && (modifiedTime || publishedTime) && (
+    <meta property="article:modified_time" content={modifiedTime ?? publishedTime} />
+  )
+}
+
+{/* Twitter */}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+{description && <meta name="twitter:description" content={description} />}
+<meta name="twitter:image" content={ogImageUrl} />

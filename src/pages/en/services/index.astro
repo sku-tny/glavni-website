@@ -1,0 +1,83 @@
+---
+// Services hub. SR at /services/, EN at /en/services/ (locale from currentLocale).
+import { services } from "@/data/services"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import Header from "@/components/sections/Header.astro"
+import Footer from "@/components/sections/Footer.astro"
+import PageHero from "@/components/sections/PageHero.astro"
+import ContactCTA from "@/components/sections/ContactCTA.astro"
+import { siteConfig } from "@/data/site.config"
+import { useTranslations, type Lang } from "@/lib/i18n"
+import { organization, webSite, webPage, breadcrumb } from "@/lib/schema"
+
+const lang = (Astro.currentLocale ?? "sr") as Lang
+const base = lang === "sr" ? "" : "/en"
+const t = useTranslations(lang)
+const pageUrl = new URL(`${base}/services/`, siteConfig.url).href
+const meta = {
+  sr: {
+    title: "Usluge - sajtovi, SEO/AEO, marketing, video i NFC recenzije | Outline.rs",
+    description:
+      "Jedan beogradski studio za ceo vaš nastup na internetu: sajtovi, SEO i AI pretraga, digitalni marketing, video i outflow NFC kartice za recenzije.",
+    heading: "Jedan studio za ceo vaš nastup na internetu.",
+    sub: "Od sajta do recenzija, svaka usluga napravljena da budete pronađeni, da vam veruju i da vas rezervišu.",
+  },
+  en: {
+    title: "Services - web, SEO/AEO, marketing, video & NFC reviews | Outline.rs",
+    description:
+      "One Belgrade studio for your whole online presence: websites, SEO & AI-search, digital marketing, video, and outflow NFC review cards.",
+    heading: "One studio for your whole online presence.",
+    sub: "From the website to the reviews, every service built to be found, trusted, and booked.",
+  },
+}[lang]
+const crumbs = [{ name: t("nav.home"), href: `${base}/` }, { name: t("nav.services") }]
+const graph = [
+  organization(),
+  webSite(lang),
+  webPage({ url: pageUrl, title: meta.title, description: meta.description, lang, breadcrumbId: `${pageUrl}#breadcrumb` }),
+  breadcrumb(
+    [
+      { name: t("nav.home"), item: new URL(`${base}/`, siteConfig.url).href },
+      { name: t("nav.services"), item: pageUrl },
+    ],
+    pageUrl
+  ),
+]
+---
+
+<BaseLayout title={meta.title} description={meta.description} graph={graph}>
+  <Header lang={lang} />
+  <main>
+    <PageHero lang={lang} title={meta.heading} subtitle={meta.sub} crumbs={crumbs} />
+    <section class="py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl px-6">
+        <div class="border-t border-border">
+          {
+            services.map((s) => (
+              <a
+                href={`${base}/services/${s.slug}/`}
+                data-reveal
+                class="group flex flex-col gap-2 border-b border-border py-8 transition-colors hover:bg-secondary/40 sm:flex-row sm:items-baseline sm:gap-8"
+              >
+                <h2
+                  class:list={[
+                    "flex items-center gap-3 text-2xl font-semibold tracking-tight transition-colors sm:w-80 sm:shrink-0 sm:text-3xl",
+                    s.outflow ? "text-primary" : "group-hover:text-primary",
+                  ]}
+                >
+                  {s.name[lang]}
+                </h2>
+                <p class="flex-1 text-pretty text-muted-foreground">{s[lang].subtitle}</p>
+                <span class="hidden text-primary opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100 sm:block" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+    <ContactCTA lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

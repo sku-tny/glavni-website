@@ -1,0 +1,20 @@
+---
+// Renders ONE server-side <script type="application/ld+json"> holding the page's
+// @graph. Nodes are cross-linked by @id. Null nodes (e.g. dormant LocalBusiness)
+// are filtered out. Never inject this client-side (CLAUDE.md §11).
+import type { SchemaNode } from "@/lib/schema"
+
+interface Props {
+  graph: Array<SchemaNode | null | undefined>
+}
+
+const { graph } = Astro.props
+const nodes = graph.filter((n): n is SchemaNode => Boolean(n))
+const json = JSON.stringify({ "@context": "https://schema.org", "@graph": nodes })
+---
+
+{
+  nodes.length > 0 && (
+    <script type="application/ld+json" is:inline set:html={json} />
+  )
+}

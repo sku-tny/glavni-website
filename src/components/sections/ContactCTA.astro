@@ -1,0 +1,61 @@
+---
+// Contact, privacy-first. A static Web3Forms form (native POST, works without
+// JS) emails leads to Outline.rs. No personal phone/email is published.
+// REPLACE the access key with your real Web3Forms key (it's a public key).
+import { home } from "@/data/home"
+import { useTranslations, type Lang } from "@/lib/i18n"
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = useTranslations(lang)
+const { contact } = home[lang]
+
+const WEB3FORMS_ACCESS_KEY = "REPLACE_WITH_WEB3FORMS_ACCESS_KEY"
+const fieldClass =
+  "w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
+---
+
+<section id="contact" class="border-t border-border py-24 sm:py-32">
+  <div class="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-2 lg:gap-16">
+    <div data-reveal class="flex flex-col gap-5">
+      <h2 class="text-balance text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+        {contact.heading}
+      </h2>
+      <p class="max-w-md text-pretty text-lg text-muted-foreground">{contact.sub}</p>
+    </div>
+
+    <form
+      action="https://api.web3forms.com/submit"
+      method="POST"
+      data-reveal
+      class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8"
+    >
+      <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+      <input type="hidden" name="subject" value="New lead, outline.rs" />
+      <input type="hidden" name="from_name" value="outline.rs" />
+      <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+
+      <label class="flex flex-col gap-1.5 text-sm font-medium">
+        {t("form.name")}
+        <input type="text" name="name" required class={fieldClass} autocomplete="name" />
+      </label>
+      <label class="flex flex-col gap-1.5 text-sm font-medium">
+        {t("form.email")}
+        <input type="email" name="email" required class={fieldClass} autocomplete="email" />
+      </label>
+      <label class="flex flex-col gap-1.5 text-sm font-medium">
+        {t("form.message")}
+        <textarea name="message" required rows="4" class={fieldClass}></textarea>
+      </label>
+
+      <button
+        type="submit"
+        class="mt-1 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+      >
+        {t("form.send")}
+      </button>
+    </form>
+  </div>
+</section>

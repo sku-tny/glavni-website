@@ -1,0 +1,64 @@
+---
+// Site shell. Delegates all SEO meta to <SeoHead> (per-page hreflang, canonical,
+// OG, twitter) and renders the page's JSON-LD @graph via <JsonLdGraph>.
+// Pass `graph` (an array of schema.ts nodes; nulls are filtered) per page.
+import "@fontsource-variable/bricolage-grotesque"
+import "@fontsource-variable/hanken-grotesk"
+import "../styles/global.css"
+import SeoHead from "@/components/seo/SeoHead.astro"
+import JsonLdGraph from "@/components/seo/JsonLdGraph.astro"
+import { getLangFromUrl, hreflang } from "@/lib/i18n"
+import type { SchemaNode } from "@/lib/schema"
+
+interface Props {
+  title: string
+  description?: string
+  ogImage?: string
+  ogType?: "website" | "article"
+  noindex?: boolean
+  publishedTime?: string
+  modifiedTime?: string
+  /** JSON-LD nodes from src/lib/schema.ts. Nulls (dormant nodes) are ignored. */
+  graph?: Array<SchemaNode | null | undefined>
+}
+
+const {
+  title,
+  description,
+  ogImage,
+  ogType,
+  noindex,
+  publishedTime,
+  modifiedTime,
+  graph = [],
+} = Astro.props
+
+const lang = getLangFromUrl(Astro.url)
+---
+
+<!doctype html>
+<html lang={hreflang[lang]}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+
+    <SeoHead
+      title={title}
+      description={description}
+      ogImage={ogImage}
+      ogType={ogType}
+      noindex={noindex}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+    />
+
+    {graph.length > 0 && <JsonLdGraph graph={graph} />}
+
+    {/* Pages can inject extra head tags (font preloads, etc.) here. */}
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

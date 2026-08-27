@@ -1,0 +1,52 @@
+---
+// Contact. Privacy-first: form only. SR at /contact/, EN at /en/contact/.
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import Header from "@/components/sections/Header.astro"
+import Footer from "@/components/sections/Footer.astro"
+import PageHero from "@/components/sections/PageHero.astro"
+import ContactCTA from "@/components/sections/ContactCTA.astro"
+import { siteConfig } from "@/data/site.config"
+import { useTranslations, type Lang } from "@/lib/i18n"
+import { organization, webSite, webPage, breadcrumb } from "@/lib/schema"
+
+const lang = (Astro.currentLocale ?? "sr") as Lang
+const base = lang === "sr" ? "" : "/en"
+const t = useTranslations(lang)
+const pageUrl = new URL(`${base}/contact/`, siteConfig.url).href
+const meta = {
+  sr: {
+    title: "Kontakt - Outline.rs",
+    description: "Ispričajte nam o svom biznisu i odgovorićemo sa jasnim planom i ponudom, obično u roku od jednog dana.",
+    heading: "Hajde da popričamo.",
+    sub: "Ispričajte nam o svom biznisu: šta radite i gde želite da budete. Odgovorićemo sa jasnim planom i ponudom, obično u roku od jednog dana.",
+  },
+  en: {
+    title: "Contact - Outline.rs",
+    description: "Tell us about your business and we'll reply with a clear, no-pressure plan and a quote.",
+    heading: "Let's talk.",
+    sub: "Tell us about your business: what you do and where you want to be. We'll reply with a clear plan and a quote, usually within a day.",
+  },
+}[lang]
+const crumbs = [{ name: t("nav.home"), href: `${base}/` }, { name: t("nav.contact") }]
+const graph = [
+  organization(),
+  webSite(lang),
+  webPage({ url: pageUrl, title: meta.title, description: meta.description, lang, breadcrumbId: `${pageUrl}#breadcrumb` }),
+  breadcrumb(
+    [
+      { name: t("nav.home"), item: new URL(`${base}/`, siteConfig.url).href },
+      { name: t("nav.contact"), item: pageUrl },
+    ],
+    pageUrl
+  ),
+]
+---
+
+<BaseLayout title={meta.title} description={meta.description} graph={graph}>
+  <Header lang={lang} />
+  <main>
+    <PageHero lang={lang} title={meta.heading} subtitle={meta.sub} crumbs={crumbs} />
+    <ContactCTA lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>
